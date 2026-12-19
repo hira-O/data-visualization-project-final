@@ -1,0 +1,203 @@
+/* Dark mission control: deep navy, glass cards, one cyan accent for the interface only.
+   Data colours (blue, orange, teal, amber, grey, Pakistan green) live in backend/viz/theme.py. */
+:root{color-scheme:dark;--bg:#070D1A;--panel:rgba(16,27,48,.78);--line:#1F3050;--ink:#E7EEF8;--ink2:#A3B3CA;--ink3:#7487A3;
+--acc:#3DD6F5;--pk:#3DDC84;--solid:#0B1528;--sub:#0E1A30;--track:#1E2D47;--dot:#2A3C5C;--glass:rgba(7,13,26,.84);--on-acc:#07202A;
+--glow1:#10284A;--glow2:#0C1F3B;--shadow:0 0 0 1px rgba(61,214,245,.03),0 12px 40px rgba(0,0,0,.35)}
+/* Light mode: a pale "daylight sky" with white cards; the same data colours, a deeper cyan and green so they read on white */
+:root[data-theme=light]{color-scheme:light;--bg:#F2F5FA;--panel:rgba(255,255,255,.9);--line:#D6DEEA;--ink:#0F1B2D;--ink2:#3B4A63;--ink3:#56667F;
+--acc:#0A8FB0;--pk:#0B7A3B;--solid:#FFFFFF;--sub:#F5F8FC;--track:#E3E9F2;--dot:#C3CDDB;--glass:rgba(255,255,255,.9);--on-acc:#FFFFFF;
+--glow1:#DCEAFB;--glow2:#E4F1F7;--shadow:0 1px 2px rgba(15,27,45,.05),0 8px 28px rgba(15,27,45,.07)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 700px at 70% -10%,var(--glow1) 0%,transparent 60%),radial-gradient(900px 600px at -10% 110%,var(--glow2) 0%,transparent 55%),var(--bg);
+color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow-x:hidden;overflow-y:auto}
+h1,h3,.num{font-family:'Space Grotesk',Inter,sans-serif;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* one spacing scale: 4, 8, 12, 16, 24 */
+/* charts get a real minimum size; on short windows the page scrolls and the back and next bar stays pinned */
+/* the whole briefing fits one screen: header, two rows of cards, footer */
+.app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100dvh;padding:16px 24px 12px;gap:12px;max-width:100vw}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap}
+.ttl{padding-left:2px;flex:none}
+.step{font-size:12px;color:var(--acc);font-weight:600}
+.ttl h1{font-size:clamp(20px,1.9vw,28px);font-weight:600;line-height:1.1;margin-top:2px}
+.ttl p{margin:4px 0 0;color:var(--ink2);font-size:13.5px}
+/* the headline numbers sit in the middle of the header as one even row, not pushed into the corner */
+.chips{flex:1;display:flex;gap:12px;justify-content:center;align-items:stretch;align-self:center}
+.chip{flex:0 0 auto;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--acc);border-radius:12px;padding:8px 16px;min-width:150px;display:flex;flex-direction:column;justify-content:center;backdrop-filter:blur(6px)}
+.chip .num{display:block;font-size:clamp(19px,1.7vw,26px);font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chip span{display:block;font-size:12.5px;color:var(--ink3);margin-top:2px;white-space:nowrap}
+.chip.pk{border-left-color:var(--pk)}.chip.pk .num{color:var(--pk)}
+/* an estimate never looks like a count: dashed amber outline */
+.chip.est{border-style:dashed;border-color:rgba(210,142,5,.7);border-left:3px solid #D28E05}
+.chip.est .num{color:#E8A93A}
+.chip.hidden-v .num{color:var(--ink3)}
+.chip.revealed{border-color:var(--acc)}.chip.revealed .num{color:var(--acc)}
+
+.screen{min-height:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:minmax(0,1.2fr) minmax(0,1fr);gap:12px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;
+box-shadow:var(--shadow)}
+.ch{display:flex;align-items:flex-start;gap:8px;padding:11px 14px 0 16px}
+.ct{min-width:0;flex:1}
+.q{margin:0 0 2px;font-size:12px;font-weight:500;color:var(--acc);line-height:16px}
+.card h3{font-size:16px;font-weight:600;line-height:21px}
+.card.hero h3{font-size:18px;line-height:23px}
+.info{margin-left:auto;margin-top:2px;flex:none;width:20px;height:20px;border-radius:50%;border:1px solid var(--line);color:var(--ink3);font:600 11px Inter,sans-serif;display:grid;place-items:center;cursor:help;position:relative}
+.info:hover::after,.info:focus::after{content:attr(data-tip);position:absolute;right:0;top:26px;width:260px;padding:10px 12px;background:var(--solid);box-shadow:var(--shadow);border:1px solid var(--line);border-radius:10px;
+color:var(--ink2);font:400 12px/1.45 Inter,sans-serif;z-index:30;text-align:left;white-space:normal}
+.body{position:relative;flex:1;min-height:0;margin:8px 14px 12px 16px}
+.card.bleed .body{margin:6px 0 0}
+.plot{position:absolute;inset:0}
+.err{position:absolute;inset:auto 14px 14px;color:var(--ink3);font-size:12px}
+.c1-7{grid-column:1/8}.c8-12{grid-column:8/13}.c1-8{grid-column:1/9}.c7-9{grid-column:7/10}.c10-12{grid-column:10/13}.c1-12{grid-column:1/13}.c9-12{grid-column:9/13}.c1-6{grid-column:1/7}.c7-12{grid-column:7/13}.c1-4{grid-column:1/5}.c5-12{grid-column:5/13}.c5-8{grid-column:5/9}
+.r1{grid-row:1}.r2{grid-row:2}.r12{grid-row:1/3}.r3{grid-row:3}.r13{grid-row:1/4}
+.screen.rows3{grid-template-rows:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.8fr)}
+/* pages with four charts (Global, Crowding): two per row, both rows fit on one screen, no scrolling */
+.screen.grid4{grid-template-rows:minmax(0,1.6fr) minmax(0,1fr)}
+/* the first page has three charts on the right: on shorter screens it scrolls instead of squeezing them */
+@media (min-width:1001px) and (max-height:1000px){
+  .app:has(.screen.rows3){height:auto;min-height:100vh}
+  .screen.rows3{grid-template-rows:minmax(340px,auto) minmax(320px,auto) minmax(270px,auto)}
+}
+
+.foot{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px}
+.side{display:flex}
+.side.end{justify-content:flex-end}
+.mid{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center}
+.nav{height:40px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:inline-flex;align-items:center;gap:10px;font-weight:500;white-space:nowrap}
+.nav:hover{border-color:var(--acc)}
+.nav b{color:var(--acc);font-weight:600}
+.nav[hidden]{visibility:hidden;display:inline-flex}
+.dots{display:flex;justify-content:center;gap:8px}
+.dots button{width:10px;height:10px;border-radius:5px;border:0;background:var(--dot);cursor:pointer;padding:0;transition:width .25s}
+.dots button[aria-current=true]{width:28px;background:var(--acc)}
+.insight{font-size:13px;color:var(--ink2);margin:0}
+
+/* the globe's purpose filter: real buttons, the chosen one filled with its own colour */
+.legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 14px 0 16px;font-size:13px;color:var(--ink2)}
+.legend-l{font-size:12px;color:var(--ink3);margin-right:2px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;background:var(--c)}
+.lg{--c:var(--acc);background:var(--solid);border:1px solid var(--line);border-radius:15px;height:30px;padding:0 12px;font-size:13px;color:var(--ink2);cursor:pointer;display:inline-flex;align-items:center;transition:opacity .15s}
+.lg:hover{border-color:var(--c);color:var(--ink)}
+.lg[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#07111F;font-weight:600}
+.lg[aria-pressed=true] i{background:#07111F}
+.lg.all[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.lg[data-dim=true]{opacity:.5}
+.pick-note{position:absolute;left:16px;top:10px;z-index:4;padding:8px 14px;border-radius:12px;background:var(--glass);border:1px solid var(--c);font-size:14px;color:var(--ink2)}
+.pick-note b{color:var(--ink)}.pick-note i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;background:var(--c)}
+.tools{position:absolute;top:4px;right:16px;z-index:5;display:flex;gap:8px}
+.tb{height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:var(--solid);color:var(--ink2);font-size:12px;cursor:pointer}
+.tb[aria-pressed=true]{color:var(--on-acc);background:var(--acc);border-color:var(--acc);font-weight:600}
+.tb:hover{border-color:var(--acc);color:var(--ink)}
+/* a large switch, for cards where switching is the point (satellites / debris) */
+.seg{position:absolute;top:0;left:0;z-index:5;display:flex;align-items:center;gap:6px;padding:4px;border-radius:22px;border:1px solid var(--line);background:var(--solid)}
+.seg-l{font-size:12px;color:var(--ink3);padding:0 6px 0 10px}
+.sg{--c:var(--acc);height:34px;padding:0 16px;border-radius:17px;border:0;background:none;color:var(--ink2);font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.sg i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.sg:hover{color:var(--ink)}
+.sg[aria-pressed=true]{background:var(--c);color:#07111F;font-weight:600}
+.sg[aria-pressed=true] i{background:#07111F}
+.plot.under-seg{top:52px}
+/* what kind of number a card shows */
+.badge{flex:none;margin-top:2px;height:22px;padding:0 9px;border-radius:11px;font:600 11px/20px Inter,sans-serif;letter-spacing:.03em;text-transform:uppercase;border:1px solid}
+.badge.counted{color:var(--acc);border-color:var(--acc)}
+.badge.estimate{color:#E8A93A;border-color:#E8A93A;border-style:dashed}
+.badge.forecast{color:var(--acc);border-color:var(--acc);border-style:dashed}
+.badge+.info{margin-left:8px}
+.ct+.badge{margin-left:auto}
+.note{position:absolute;top:8px;left:16px;z-index:4;padding:6px 12px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:12.5px;color:var(--ink)}
+.status{position:absolute;left:16px;bottom:12px;padding:4px 10px;border-radius:12px;background:var(--glass);border:1px solid var(--line);font-size:11.5px;color:var(--ink3);font-variant-numeric:tabular-nums;z-index:4}
+.live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-right:6px;box-shadow:0 0 8px var(--acc)}
+
+.rings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;height:100%;align-items:center;align-content:center}
+.ring{text-align:center}
+.ring svg{width:100%;max-width:170px;height:auto;display:block;margin:0 auto}
+.ring b{display:block;font-size:15px;margin-top:10px}
+.ring span{font-size:12.5px;color:var(--ink3)}
+/* four steps as four compact rows, so they fit on short laptop screens too */
+.tiles{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(4,minmax(0,1fr));gap:6px;height:100%}
+.tile{background:var(--sub);border:1px solid var(--line);border-radius:10px;padding:0 12px;display:flex;gap:12px;align-items:center;min-height:0;overflow:hidden}
+.c1-12 .tiles{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+.tile svg{flex:none;width:22px;height:22px;stroke:var(--acc);fill:none;stroke-width:1.7}
+.tile div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:13.5px;margin-right:8px}
+.tile span{font-size:12.5px;color:var(--ink3)}
+/* Pakistan: the numbered list under the live map */
+.plot.pk-plot{bottom:64px}
+.pk-plot~.status{bottom:76px}
+.pk-list{position:absolute;left:12px;right:12px;bottom:10px;margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pk-list li{display:flex;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--sub);border:1px solid var(--line);min-width:0}
+.pk-list li[data-over=true]{border-color:var(--pk)}
+.pk-list li>b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--pk);color:#07202A;font:600 12px/22px 'Space Grotesk',sans-serif;text-align:center}
+.pk-list span{min-width:0;display:flex;flex-direction:column}
+.pk-list strong{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-list small{font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk-list li[data-over=true] small{color:var(--pk)}
+/* the future: reveal button and today-vs-2041 panel */
+.reveal{position:absolute;right:24px;top:50%;transform:translateY(-50%);z-index:5;height:52px;padding:0 24px;border-radius:26px;border:0;background:var(--acc);color:var(--on-acc);
+font:600 16px 'Space Grotesk',Inter,sans-serif;cursor:pointer;box-shadow:0 0 0 6px rgba(61,214,245,.15),0 8px 30px rgba(0,0,0,.35)}
+.reveal:hover{filter:brightness(1.08)}
+.reveal:disabled{opacity:.75;cursor:progress}
+.vs{position:absolute;left:80px;top:34px;z-index:5;width:min(360px,46%);padding:14px 16px;border-radius:14px;background:var(--glass);border:1px solid var(--line);display:grid;gap:8px}
+.vs-row{display:grid;grid-template-columns:52px auto;column-gap:10px;row-gap:4px;align-items:baseline}
+.vs-row span{font-size:13px;color:var(--ink2)}
+.vs-row .num{font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.vs-row i{grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--ink2)}
+.vs-row.fut .num{color:var(--acc)}.vs-row.fut i{background:var(--acc)}
+.vs p{margin:2px 0 0;font-size:13px;color:var(--ink2)}.vs p b{color:var(--ink)}
+.vs .tb{justify-self:start}
+/* three consequences side by side: big number on top, one line under it, centred */
+.cons{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cons li{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--sub);border:1px solid var(--line);min-height:0;overflow:hidden}
+.cons .num{font-size:clamp(22px,2vw,30px);font-weight:600;color:var(--ink);line-height:1.1}
+.cons li:first-child .num{color:var(--acc)}.cons li:nth-child(2) .num{color:#F08A4B}
+.cons span{display:block;font-size:13.5px;font-weight:500;line-height:1.3}
+.cons small{display:block;font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.3}
+.biv{position:absolute;left:16px;bottom:16px;z-index:4;display:flex;gap:8px;align-items:flex-end;font-size:11px;color:var(--ink2)}
+.biv-y{writing-mode:vertical-rl;transform:rotate(180deg)}
+.biv-grid{display:grid;grid-template-columns:repeat(3,16px);grid-template-rows:repeat(3,16px);gap:2px}
+.biv-grid i{display:block;opacity:.75}
+.loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);color:var(--ink2);text-align:center}
+.loading p{font-size:12px;color:var(--ink3)}
+
+/* short desktop windows: keep charts readable and let the page scroll */
+@media (min-width:1001px) and (max-height:700px){
+  .app{height:auto;min-height:100vh}
+  .screen{grid-template-rows:minmax(380px,auto) minmax(320px,auto)}
+  .screen.rows3{grid-template-rows:repeat(3,minmax(280px,auto))}
+}
+/* Global page only: a taller globe row; the page scrolls a little to reach the second row */
+@media (min-width:1001px){
+  .app:has(.screen.tall){height:auto;min-height:100vh}
+  .screen.grid4.tall{grid-template-rows:max(400px,calc((100vh - 130px)*.8)) max(280px,calc((100vh - 130px)*.42))}
+}
+@media (max-width:1000px){
+  .screen.grid4{grid-template-rows:none}
+  html,body{overflow-x:hidden}
+  .app{height:auto;padding:14px 14px 12px}
+  .head{align-items:flex-start}
+  .chips{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .chip{min-width:0;flex:none}.chip span,.chip .num{white-space:normal}
+  .nav{padding:0 12px;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .info:hover::after,.info:focus::after{width:min(260px,70vw)}
+  .screen{grid-template-columns:1fr;grid-template-rows:none}
+  .screen>.card{grid-column:1!important;grid-row:auto!important;min-height:360px}
+  .foot{grid-template-columns:1fr 1fr}.mid{grid-column:1/-1;grid-row:1}.screen>.card.hero{min-height:460px}
+  .rings{grid-template-columns:repeat(2,1fr)}
+  .pk-list{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .plot.pk-plot{bottom:200px}.pk-plot~.status{bottom:212px}
+  .screen>.card.c1-8.hero:has(.pk-list){min-height:620px}
+  .vs{left:12px;top:12px;width:auto;right:12px}
+  .reveal{right:50%;transform:translate(50%,-50%);font-size:14px}
+  .legend{padding:8px 10px 0}.lg{height:28px;padding:0 10px;font-size:12px}
+  .seg{position:relative;margin-bottom:8px;width:max-content}.plot.under-seg{top:56px}
+}
+
+/* theme switch in the header */
+.theme{height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer;
+display:inline-flex;align-items:center;gap:6px;font-size:12.5px;align-self:center}
+.theme:hover{border-color:var(--acc);color:var(--ink)}
+.theme svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
